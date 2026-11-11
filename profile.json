@@ -1,0 +1,31 @@
+{
+  "name": "Mingyu Song",
+  "name_zh": "宋铭宇",
+  "email": "mingyu.song@pku.edu.cn",
+  "phone": "+86 151 1020 9616",
+  "location": "Beijing, China",
+  "github": "https://github.com/smyft",
+  "orcid": "https://orcid.org/0009-0002-7527-886X",
+  "linkedin": "https://www.linkedin.com/in/mingyu-song-280033316/",
+  "updated": "November 2026",
+  "publications": [
+    {
+      "title": "Calibration without Ground Truth",
+      "authors": ["Yuqing Kong", "Mingyu Song", "Yizhou Wang", "Yifan Wu"],
+      "venue": "NeurIPS 2026",
+      "distinction": "Spotlight (1%)",
+      "arxiv": "2601.19862",
+      "summary": "A label-free framework that uses a weaker, better-calibrated reference to improve a strong model, with theoretical guarantees for proper losses and applications to LLMs.",
+      "summary_zh": "提出无标签校准框架，利用较弱但校准更好的参考模型改进强模型，在适当损失下提供理论保证，并应用于大语言模型。"
+    },
+    {
+      "title": "Robust Aggregation of Quantile Statistics: from Median to Interval",
+      "authors": ["Mingyu Song", "Yizhou Wang", "Yuqing Kong"],
+      "venue": "arXiv preprint, 2026",
+      "distinction": "",
+      "arxiv": "2611.04860",
+      "summary": "Characterizes minimax-optimal aggregation of medians and prediction intervals under a weak-substitutes condition, using regularized averages to control worst-case regret.",
+      "summary_zh": "在信息弱替代条件下，刻画中位数与预测区间的最优稳健聚合规则，通过正则化平均控制最坏情形遗憾。"
+    }
+  ]
+}

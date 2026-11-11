@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.pyc
+.sites-local/
+*.zip
+
+# 自动生成的网页
+/dist/index.html
+
+# 自动生成的 CV
+/dist/cv/
+
+# 本地 Python 环境
+.venv/
