@@ -12,3 +12,6 @@ __pycache__/
 
 # 本地 Python 环境
 .venv/
+
+# 下载的字体与本地构建缓存
+/.cache/

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Rebuild the static homepage and two one-page academic CVs.
 
-Requires Python 3, reportlab and Pillow. Fonts default to the macOS system
-Times New Roman and Songti collections; override their paths below if needed.
+Use macOS Times New Roman/Songti when available, or prepare the portable
+Tinos/Noto Serif SC fonts with scripts/prepare_fonts.py. Set CV_FONT_PROFILE
+to portable for the same fonts as the GitHub Pages build.
 """
 from pathlib import Path
 from string import Template
@@ -22,7 +23,7 @@ from reportlab.platypus import Paragraph
 SITE = Path(__file__).resolve().parents[1]
 ROOT = SITE.parent
 DIST = SITE / "dist"
-DATA = json.loads((SITE / "profile.json").read_text())
+DATA = json.loads((SITE / "profile.json").read_text(encoding="utf-8"))
 PDF_DIR = ROOT / "output" / "pdf"
 PORTRAIT = DIST / "assets" / "mingyu-song.jpg"
 INK = colors.HexColor("#20252a")
@@ -71,23 +72,45 @@ def build_site():
             <div class="paper-links"><a href="https://arxiv.org/abs/{arxiv}" aria-label="arXiv page for {escape(p["title"], quote=True)}">arXiv</a><a href="https://arxiv.org/pdf/{arxiv}" aria-label="Paper PDF for {escape(p["title"], quote=True)}">PDF</a></div>
           </article>
         </li>''')
-    page = Template((SITE / "templates" / "index.html").read_text()).substitute(
+    page = Template((SITE / "templates" / "index.html").read_text(encoding="utf-8")).substitute(
         publications="\n".join(papers))
-    (DIST / "index.html").write_text(page)
+    (DIST / "index.html").write_text(page, encoding="utf-8")
 
 
 def register_fonts():
+    profile = os.environ.get("CV_FONT_PROFILE", "auto")
+    if profile not in ("auto", "system", "portable"):
+        raise ValueError("CV_FONT_PROFILE must be auto, system, or portable")
     font_dir = Path(os.environ.get("CV_LATIN_FONT_DIR", "/System/Library/Fonts/Supplemental"))
-    for name, filename in (("CVSerif", "Times New Roman.ttf"),
-                           ("CVSerifBold", "Times New Roman Bold.ttf"),
-                           ("CVSerifItalic", "Times New Roman Italic.ttf"),
-                           ("CVSerifBoldItalic", "Times New Roman Bold Italic.ttf")):
+    cjk = Path(os.environ.get("CV_CJK_FONT_PATH", "/System/Library/Fonts/Supplemental/Songti.ttc"))
+    styles = ("", "Bold", "Italic", "BoldItalic")
+    filenames = ("Times New Roman.ttf", "Times New Roman Bold.ttf",
+                 "Times New Roman Italic.ttf", "Times New Roman Bold Italic.ttf")
+    if profile == "auto":
+        custom = "CV_LATIN_FONT_DIR" in os.environ or "CV_CJK_FONT_PATH" in os.environ
+        available = cjk.is_file() and all((font_dir / f).is_file() for f in filenames)
+        profile = "system" if custom or available else "portable"
+    if profile == "portable":
+        font_dir = SITE / ".cache" / "fonts"
+        filenames = tuple(f"Tinos-{style or 'Regular'}.ttf" for style in styles)
+        chinese = ((font_dir / "NotoSerifSC-Regular.ttf", 0),
+                   (font_dir / "NotoSerifSC-Bold.ttf", 0))
+    else:
+        chinese = ((cjk, 6), (cjk, 1))
+    required = [font_dir / f for f in filenames] + [path for path, _ in chinese]
+    missing = [str(path) for path in required if not path.is_file()]
+    if missing:
+        hint = ("Run: python3 scripts/prepare_fonts.py" if profile == "portable"
+                else "Check CV_LATIN_FONT_DIR / CV_CJK_FONT_PATH, or use portable fonts.")
+        raise FileNotFoundError("Missing CV fonts: " + ", ".join(missing) + ". " + hint)
+    print(f"CV font profile: {profile}")
+    for style, filename in zip(styles, filenames):
+        name = "CVSerif" + style
         pdfmetrics.registerFont(TTFont(name, str(font_dir / filename)))
     pdfmetrics.registerFontFamily("CVSerif", normal="CVSerif", bold="CVSerifBold",
                                   italic="CVSerifItalic", boldItalic="CVSerifBoldItalic")
-    cjk = os.environ.get("CV_CJK_FONT_PATH", "/System/Library/Fonts/Supplemental/Songti.ttc")
-    pdfmetrics.registerFont(TTFont("CVChinese", cjk, subfontIndex=6))
-    pdfmetrics.registerFont(TTFont("CVChineseBold", cjk, subfontIndex=1))
+    for name, (path, index) in zip(("CVChinese", "CVChineseBold"), chinese):
+        pdfmetrics.registerFont(TTFont(name, str(path), subfontIndex=index))
     pdfmetrics.registerFontFamily("CVChinese", normal="CVChinese", bold="CVChineseBold",
                                   italic="CVChinese", boldItalic="CVChineseBold")
 
