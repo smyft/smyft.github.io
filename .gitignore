@@ -15,3 +15,7 @@ __pycache__/
 
 # 下载的字体与本地构建缓存
 /.cache/
+
+# 仅本地保存的维护说明与旧 Sites 配置
+/local-notes/
+/.openai/
