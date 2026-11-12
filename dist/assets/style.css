@@ -46,7 +46,9 @@ h3 { font-size: 18px; line-height: 1.45; margin: 0 0 5px; font-weight: 650; }
 .education-entry p { margin: 2px 0; font-size: 15.5px; }
 .degree { font-weight: 500; }
 .secondary { color: var(--muted); }
-.education-note { font-size: 14px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 15px; }
+.education-note { font-size: 13px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 15px; }
+.education-note a { color: inherit; }
+.education-note a:hover { color: var(--accent); }
 .publications { list-style: none; margin: 0; padding: 0; counter-reset: papers; }
 .publication { counter-increment: papers; position: relative; padding: 0 0 24px 30px; margin: 0 0 23px; border-bottom: 1px solid #edf0f2; }
 .publication:last-child { border: 0; margin-bottom: 0; padding-bottom: 0; }
@@ -56,6 +58,7 @@ h3 { font-size: 18px; line-height: 1.45; margin: 0 0 5px; font-weight: 650; }
 .publication h3 a:hover { text-decoration: underline; }
 .authors { font-size: 14px; margin-bottom: 5px; }
 .authors strong { font-weight: 650; }
+.author-order-note { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
 .venue { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
 .distinction { color: #8c4526; }
 .summary { font-size: 15px; color: #58646d; margin: 0 0 9px; line-height: 1.65; }

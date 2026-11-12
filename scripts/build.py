@@ -39,6 +39,12 @@ def authors(paper):
                      for n in paper["authors"])
 
 
+def author_order_note(paper, zh=False):
+    if paper.get("author_order") == "alphabetical":
+        return "作者按姓氏字母顺序排列" if zh else "Authors are listed in alphabetical order."
+    return ""
+
+
 def build_site():
     (DIST / "assets").mkdir(parents=True, exist_ok=True)
     (DIST / "cv").mkdir(parents=True, exist_ok=True)
@@ -53,10 +59,13 @@ def build_site():
         venue = escape(p["venue"])
         if p["distinction"]:
             venue += f' · <span class="distinction">{escape(p["distinction"])}</span>'
+        author_line = authors(p).replace('<b>', '<strong>').replace('</b>', '</strong>')
+        if note := author_order_note(p):
+            author_line += f' <span class="author-order-note">{escape(note)}</span>'
         papers.append(f'''<li class="publication">
           <article>
             <h3><a href="https://arxiv.org/abs/{arxiv}">{escape(p["title"])}</a></h3>
-            <p class="authors">{authors(p).replace('<b>', '<strong>').replace('</b>', '</strong>')}</p>
+            <p class="authors">{author_line}</p>
             <p class="venue">{venue}</p>
             <p class="summary">{escape(p["summary"])}</p>
             <div class="paper-links"><a href="https://arxiv.org/abs/{arxiv}" aria-label="arXiv page for {escape(p["title"], quote=True)}">arXiv</a><a href="https://arxiv.org/pdf/{arxiv}" aria-label="Paper PDF for {escape(p["title"], quote=True)}">PDF</a></div>
@@ -115,12 +124,15 @@ class AcademicCV:
         self.y -= 12
         self.text(title, size=14, leading=19, font=self.bold, after=8)
 
-    def dated(self, label, date):
-        self.c.setFont(self.font, 10.3)
+    def dated(self, label, date, subdued=False):
+        date_size = 9.2 if subdued else 10.3
+        self.c.setFont(self.font, date_size)
         self.c.setFillColor(MUTED)
-        dw = pdfmetrics.stringWidth(date, self.font, 10.3)
-        self.c.drawRightString(self.right, self.y - 11.6, date)
-        self.text(label, size=11.2, leading=16, font=self.bold, width=self.column-dw-15, after=2)
+        dw = pdfmetrics.stringWidth(date, self.font, date_size)
+        self.c.drawRightString(self.right, self.y - (10 if subdued else 11.6), date)
+        self.text(label, size=9.6 if subdued else 11.2, leading=13 if subdued else 16,
+                  font=self.font if subdued else self.bold,
+                  color=MUTED if subdued else INK, width=self.column-dw-15, after=2)
 
     def header(self):
         top = self.y
@@ -149,34 +161,46 @@ class AcademicCV:
         self.header()
         self.section("个人简介" if self.zh else "Personal Statement")
         if self.zh:
-            self.text("北京大学三年级博士研究生，研究兴趣为大语言模型（LLMs）与经济学和计算（EC）的交叉领域。借鉴 EC 中的思想，对大语言模型进行理论建模并改进其表现。重点关注信息获取与聚合及其在大语言模型中的应用，以及大语言模型的校准与对齐。欢迎开展学术合作。", leading=17)
+            self.text("北京大学博士研究生。研究方向为人工智能与计算经济学的交叉领域，旨在借鉴计算经济学中的思想，对人工智能模型（尤其是大语言模型）进行理论建模并改进其表现。重点关注信息获取与聚合及其在大语言模型中的应用，以及大语言模型的校准与对齐。", leading=17)
         else:
-            self.text("I am a third-year Ph.D. student at Peking University, working at the intersection of large language models (LLMs) and economics and computation (EC). I draw on ideas from EC to develop theoretical models and methods for improving LLMs. My interests include information elicitation and aggregation, their applications to LLMs, and LLM calibration and alignment. I welcome academic collaborations.")
+            self.text("I am a third-year Ph.D. student at Peking University, working at the intersection of machine learning and economics and computation (EC). I draw on ideas from EC to study large language models (LLMs) and design algorithms with theoretical guarantees. My interests include information elicitation and aggregation, their applications to LLMs, and LLM calibration and alignment.")
 
         self.section("教育背景" if self.zh else "Education")
         if self.zh:
-            self.dated("北京大学 · 计算机学院", "2024 - 2029（预计）")
-            self.text("博士研究生，前沿计算研究中心（CFCS）", indent=10, after=2)
-            self.text("导师："+link("https://yuqkong-1844.github.io/", "孔雨晴")+"、"+
-                      link("https://cfcs.pku.edu.cn/wangyizhou/", "王亦洲"), indent=10, after=11)
-            self.dated("北京大学 · 信息科学技术学院", "2020 - 2024")
-            self.text("理学学士", indent=10, after=10)
-            self.text("<b>早期教育：</b>入选北京市第八中学第 21 届少年班，五年完成小学五年级至高中三年级课程，15 岁进入大学。", size=10.5, leading=15.5, color=MUTED)
+            self.dated("北京大学 计算机学院 前沿计算研究中心（CFCS）", "2024.9 - 2029.6（预计）")
+            self.text("博士研究生", indent=10, after=2)
+            self.text("导师："+link("https://yuqkong-1844.github.io/", "孔雨晴 长聘副教授")+"、"+
+                      link("https://cfcs.pku.edu.cn/wangyizhou/", "王亦洲 教授"), indent=10, after=11)
+            self.dated("北京大学 信息科学技术学院", "2020.9 - 2024.6")
+            self.text("智能科学与技术专业，理学学士", indent=10, after=10)
+            self.dated("北京大学 工学院", "2019.9 - 2020.8")
+            self.text("本科阶段学习，后转专业", indent=10, after=10)
+            self.dated("北京市第八中学 超常教育实验班（少儿班）", "2014.9 - 2019.6", subdued=True)
+            self.text("五年完成小学五年级至高中三年级课程，15 岁进入大学。",
+                      size=9.4, leading=13.2, color=MUTED, indent=10, after=6)
         else:
-            self.dated("Peking University, School of Computer Science", "2024 - 2029 (expected)")
-            self.text("Ph.D. student, Center on Frontiers of Computing Studies (CFCS)", indent=10, after=2)
+            self.dated("Peking University, School of Computer Science, Center on Frontiers of Computing Studies (CFCS)", "2024.9 - 2029.6 (expected)")
+            self.text("Ph.D. candidate", indent=10, after=2)
             self.text("Advisors: "+link("https://yuqkong-1844.github.io/", "Prof. Yuqing Kong")+" and "+
                       link("https://cfcs.pku.edu.cn/wangyizhou/", "Prof. Yizhou Wang"), indent=10, after=11)
-            self.dated("Peking University", "2020 - 2024")
-            self.text("Bachelor of Science, School of Electronics Engineering and Computer Science", indent=10, after=10)
-            self.text("<b>Earlier education:</b> Selected for the 21st Experimental Class for Gifted Children at Beijing No. 8 Middle School; completed the grades 5-12 curriculum in five years and entered university at age 15.", size=10.3, leading=14, color=MUTED)
+            self.dated("Peking University, School of Electronics Engineering and Computer Science", "2020.9 - 2024.6")
+            self.text("B.S. in Intelligent Science and Technology", indent=10, after=10)
+            self.dated("Peking University, College of Engineering", "2019.9 - 2020.8")
+            self.text("Undergraduate studies; subsequently changed majors", indent=10, after=10)
+            self.dated("Beijing No. 8 High School, 21st Experimental Class for Gifted Children", "2014.9 - 2019.6", subdued=True)
+            self.text("Completed the grades 5-12 curriculum in five years and entered university at age 15.",
+                      size=9.4, leading=13.2, color=MUTED, indent=10, after=6)
 
-        self.section("论文与预印本" if self.zh else "Publications &amp; Preprints")
+        self.section("论文发表" if self.zh else "Publications")
         for i, p in enumerate(DATA["publications"], 1):
             arxiv_url = "https://arxiv.org/abs/" + p["arxiv"]
             self.text(f'{i}. '+link(arxiv_url, "<b>"+escape(p["title"])+"</b>"),
                       size=11.2, leading=15.5, font="CVSerif", after=3)
-            self.text(authors(p), size=10.3, leading=14, font="CVSerif", indent=12, after=3)
+            author_line = authors(p)
+            if note := author_order_note(p, zh=self.zh):
+                note_font = "CVChinese" if self.zh else "CVSerif"
+                author_line += f' <font name="{note_font}" size="9.2" color="#565f67">({escape(note)})</font>'
+            self.text(author_line, size=10.3, leading=14, font="CVSerif", indent=12, after=3)
             venue = ("arXiv 预印本，2026" if self.zh and not p["distinction"] else p["venue"])
             if p["distinction"]:
                 venue += " · <b>" + p["distinction"] + "</b>"
@@ -188,7 +212,7 @@ class AcademicCV:
         self.section("专业技能" if self.zh else "Skills")
         if self.zh:
             self.text("<b>编程语言：</b>熟练使用 Python、C、C++。", after=4)
-            self.text("<b>AI 编程工具：</b>熟悉 AI 编程工具，并在项目中广泛使用。")
+            self.text("<b>AI 编程工具：</b>熟悉 AI 编程工具，并将其深度融入项目开发。")
         else:
             self.text("<b>Programming:</b> Proficient in Python, C, and C++.", after=4)
             self.text("<b>AI tools:</b> Familiar with AI coding tools and use them extensively in projects.")
