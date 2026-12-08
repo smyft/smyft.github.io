@@ -144,7 +144,7 @@ class AcademicCV:
         self.y -= h + after
 
     def section(self, title):
-        self.y -= 12
+        self.y -= 12 if self.zh else 8
         self.text(title, size=14, leading=19, font=self.bold, after=8)
 
     def dated(self, label, date, subdued=False):
@@ -184,9 +184,9 @@ class AcademicCV:
         self.header()
         self.section("个人简介" if self.zh else "Personal Statement")
         if self.zh:
-            self.text("北京大学博士研究生。研究方向为人工智能与计算经济学的交叉领域，旨在借鉴计算经济学中的思想，对人工智能模型（尤其是大语言模型）进行理论建模并改进其表现。重点关注信息获取与聚合及其在大语言模型中的应用，以及大语言模型的校准与对齐。", leading=17)
+            self.text("北京大学博士研究生。研究方向为人工智能与计算经济学的交叉领域，旨在借鉴计算经济学中的思想，对人工智能模型（尤其是大语言模型）进行理论建模并改进其表现。重点关注信息获取与聚合及其在大语言模型中的应用，以及大语言模型的校准与对齐。我目前正在研究多教师在线策略蒸馏（MOPD），尝试引入经济学中的信息聚合框架，以得到更深入的理论认识并设计出更好的算法。", leading=17)
         else:
-            self.text("I am a third-year Ph.D. student at Peking University, working at the intersection of machine learning and economics and computation (EC). I draw on ideas from EC to study large language models (LLMs) and design algorithms with theoretical guarantees. My interests include information elicitation and aggregation, their applications to LLMs, and LLM calibration and alignment.")
+            self.text("I am a third-year Ph.D. student at Peking University, working at the intersection of machine learning and economics and computation (EC). I draw on ideas from EC to study large language models (LLMs) and design algorithms with theoretical guarantees. My interests include information elicitation and aggregation, their applications to LLMs, and LLM calibration and alignment. I am currently studying <strong>multi-teacher on-policy distillation (MOPD)</strong> using ideas from information aggregation in economics, aiming to develop theoretical insights and build better algorithms.")
 
         self.section("教育背景" if self.zh else "Education")
         if self.zh:
