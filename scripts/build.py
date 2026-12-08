@@ -195,7 +195,8 @@ class AcademicCV:
             self.text("导师："+link("https://yuqkong-1844.github.io/", "孔雨晴 长聘副教授")+"、"+
                       link("https://cfcs.pku.edu.cn/wangyizhou/", "王亦洲 教授"), indent=10, after=11)
             self.dated("北京大学 信息科学技术学院", "2020.9 - 2024.6")
-            self.text("智能科学与技术专业，理学学士", indent=10, after=10)
+            self.text("智能科学与技术专业，理学学士", indent=10, after=2)
+            self.text("经济学双学位（北京大学国家发展研究院）", indent=10, after=10)
             self.dated("北京大学 工学院", "2019.9 - 2020.8")
             self.text("本科阶段学习，后转专业", indent=10, after=10)
             self.dated("北京市第八中学 超常教育实验班（少儿班）", "2014.9 - 2019.6", subdued=True)
@@ -207,7 +208,8 @@ class AcademicCV:
             self.text("Advisors: "+link("https://yuqkong-1844.github.io/", "Prof. Yuqing Kong")+" and "+
                       link("https://cfcs.pku.edu.cn/wangyizhou/", "Prof. Yizhou Wang"), indent=10, after=11)
             self.dated("Peking University, School of Electronics Engineering and Computer Science", "2020.9 - 2024.6")
-            self.text("B.S. in Intelligent Science and Technology", indent=10, after=10)
+            self.text("B.S. in Intelligent Science and Technology", indent=10, after=2)
+            self.text("Double degree in Economics, National School of Development", indent=10, after=10)
             self.dated("Peking University, College of Engineering", "2019.9 - 2020.8")
             self.text("Undergraduate studies; subsequently changed majors", indent=10, after=10)
             self.dated("Beijing No. 8 High School, 21st Experimental Class for Gifted Children", "2014.9 - 2019.6", subdued=True)
